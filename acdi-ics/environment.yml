@@ -1,0 +1,30 @@
+name: acdi-ics
+channels:
+  - pytorch
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10
+  - pytorch>=2.0.0
+  - torchvision>=0.15.0
+  - cudatoolkit=11.8
+  - numpy>=1.24.0
+  - pandas>=2.0.0
+  - scikit-learn>=1.2.0
+  - scipy>=1.10.0
+  - matplotlib>=3.7.0
+  - seaborn>=0.12.0
+  - jupyter
+  - ipywidgets
+  - pyyaml>=6.0
+  - tqdm
+  - openpyxl
+  - pip
+  - pip:
+    - einops>=0.6.1
+    - foolbox>=3.3.3
+    - advertorch>=0.2.3
+    - torchmetrics>=0.11.0
+    - wandb>=0.15.0
+    - omegaconf>=2.3.0
+    - plotly>=5.14.0

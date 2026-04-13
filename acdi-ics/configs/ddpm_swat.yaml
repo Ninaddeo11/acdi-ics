@@ -1,0 +1,76 @@
+# configs/ddpm_swat.yaml
+# ACDI-ICS Conditional DDPM — SWaT configuration
+
+dataset:
+  name: swat
+  path: data/processed/swat
+  n_sensors: 51
+  window_size: 128
+  stride: 32
+  train_split: 0.70
+  val_split: 0.15
+  test_split: 0.15
+  normalize: true
+
+clustering:
+  method: kmeans
+  n_clusters: 5          # operating mode clusters K
+  feature: temporal_mean_std
+
+ddpm:
+  T: 1000                # diffusion timesteps
+  beta_start: 0.0001
+  beta_end: 0.02
+  schedule: cosine       # linear | cosine
+  guidance_scale: 3.0    # s in adversarial guidance equation
+  condition_dim: 64      # embedding dim for [mode, failure_type, physics]
+
+unet:
+  in_channels: 51
+  model_channels: 128
+  channel_mult: [1, 2, 4, 4]
+  attention_resolutions: [16, 8]
+  num_res_blocks: 2
+  dropout: 0.1
+
+physics_constraints:
+  enabled: true
+  lambda_init: 1.0       # Lagrangian multiplier initialisation
+  lambda_lr: 0.01
+  sensor_ranges_file: configs/swat_sensor_ranges.yaml
+  max_rate_of_change: 0.05   # per timestep, normalised units
+
+adversarial_guidance:
+  attack: pgd
+  epsilon: 0.03137       # 8/255
+  alpha: 0.00784         # 2/255
+  pgd_steps: 20
+  norm: linf
+  smoothness_tau: 0.02
+
+training:
+  epochs: 200
+  batch_size: 64
+  lr: 2.0e-4
+  lr_scheduler: cosine
+  warmup_steps: 500
+  ema_decay: 0.9999
+  grad_clip: 1.0
+  save_every: 10
+  checkpoint_dir: checkpoints/
+
+robust_training:
+  method: trades
+  alpha: 0.5             # balance natural vs adversarial loss
+  adv_ratio: 0.30        # fraction of adversarial synthetic in D_aug
+
+evaluation:
+  attacks: [fgsm, pgd, cw, nes]
+  epsilons: [0.01569, 0.03137]   # 4/255, 8/255
+  certify_sigma: 0.12
+  certify_n: 10000
+
+logging:
+  wandb: true
+  project: acdi-ics
+  run_name: ddpm_swat
